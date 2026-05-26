@@ -1,0 +1,2269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ivane Narindoshvili — Software Developer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+
+    <style>
+      :root {
+        --bg: #04040a;
+        --surface: #080810;
+        --card: #0c0c18;
+        --accent: #c8ff00;
+        --accent2: #00d4ff;
+        --accent3: #ff4d6d;
+        --text: #e6e6f0;
+        --muted: #4a4a60;
+        --border: rgba(200, 255, 0, 0.09);
+        --glow: rgba(200, 255, 0, 0.18);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        font-weight: 300;
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      ::-webkit-scrollbar {
+        width: 2px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--accent);
+      }
+
+      #noise {
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        pointer-events: none;
+        opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 160px;
+      }
+
+      #cur {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        mix-blend-mode: difference;
+        transition:
+          width 0.25s,
+          height 0.25s;
+      }
+      #cur-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9998;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid rgba(200, 255, 0, 0.45);
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.3s,
+          height 0.3s;
+      }
+
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(200, 255, 0, 0.028) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(200, 255, 0, 0.028) 1px, transparent 1px);
+        background-size: 72px 72px;
+      }
+
+      /* ── HEADER ── */
+      #header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        padding: 1.4rem 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition:
+          background 0.4s,
+          backdrop-filter 0.4s;
+      }
+      #header.scrolled {
+        background: rgba(4, 4, 10, 0.75);
+        backdrop-filter: blur(24px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .logo {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .logo-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+      }
+
+      nav a {
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        margin-left: 2.5rem;
+        transition: color 0.3s;
+        position: relative;
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 0;
+        height: 1px;
+        background: var(--accent);
+        transition: width 0.3s;
+      }
+      nav a:hover {
+        color: var(--accent);
+      }
+      nav a:hover::after {
+        width: 100%;
+      }
+
+      .nav-cta {
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        padding: 0.5rem 1.25rem;
+        text-decoration: none;
+        transition:
+          background 0.3s,
+          color 0.3s;
+        margin-left: 2rem;
+      }
+      .nav-cta:hover {
+        background: var(--accent);
+        color: var(--bg);
+      }
+
+      /* ── HERO ── */
+      #hero {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      #hero-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        border: 1px solid var(--border);
+        padding: 0.45rem 1rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 2.2rem;
+        opacity: 0;
+      }
+      .hero-tag-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: blink 1.6s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .hero-name {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: clamp(3.2rem, 8.5vw, 8.5rem);
+        line-height: 0.88;
+        letter-spacing: -0.04em;
+        color: var(--text);
+        opacity: 0;
+      }
+      .hero-name .outline {
+        -webkit-text-stroke: 1.5px rgba(200, 255, 0, 0.55);
+        color: transparent;
+      }
+
+      .hero-role {
+        margin-top: 1.8rem;
+        font-family: "DM Mono", monospace;
+        font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        opacity: 0;
+      }
+      .hero-role em {
+        color: var(--accent2);
+        font-style: normal;
+      }
+
+      .hero-philosophy {
+        margin-top: 1rem;
+        max-width: 460px;
+        margin-left: auto;
+        margin-right: auto;
+        font-size: 0.82rem;
+        line-height: 1.75;
+        color: var(--muted);
+        opacity: 0;
+      }
+
+      .hero-btns {
+        margin-top: 2.8rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        opacity: 0;
+        pointer-events: all;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        background: var(--accent);
+        color: var(--bg);
+        font-family: "DM Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 0.9rem 2.2rem;
+        text-decoration: none;
+        font-weight: 400;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s;
+      }
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--accent2);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .btn-primary:hover::before {
+        transform: scaleX(1);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+      }
+      .btn-primary span {
+        position: relative;
+        z-index: 1;
+      }
+
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: "DM Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 0.9rem 2.2rem;
+        text-decoration: none;
+        transition:
+          border-color 0.3s,
+          color 0.3s;
+      }
+      .btn-ghost:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .scroll-ind {
+        position: absolute;
+        bottom: 2.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        z-index: 10;
+        opacity: 0;
+      }
+      .scroll-ind span {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .scroll-line {
+        width: 1px;
+        height: 44px;
+        background: linear-gradient(to bottom, var(--accent), transparent);
+        animation: scrollPulse 2s infinite;
+      }
+      @keyframes scrollPulse {
+        0% {
+          transform: scaleY(0);
+          transform-origin: top;
+        }
+        50% {
+          transform: scaleY(1);
+          transform-origin: top;
+        }
+        50.01% {
+          transform: scaleY(1);
+          transform-origin: bottom;
+        }
+        100% {
+          transform: scaleY(0);
+          transform-origin: bottom;
+        }
+      }
+
+      /* ── MARQUEE ── */
+      .marquee-wrap {
+        overflow: hidden;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 0;
+        background: var(--surface);
+      }
+      .marquee-track {
+        display: flex;
+        gap: 3.5rem;
+        white-space: nowrap;
+        animation: marquee 28s linear infinite;
+      }
+      .marquee-track span {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .marquee-track span.acc {
+        color: var(--accent);
+      }
+      @keyframes marquee {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* ── ABOUT ── */
+      #about {
+        padding: 10rem 3rem;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+      }
+      .about-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7rem;
+        align-items: center;
+      }
+      .about-canvas-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+      }
+      #about-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .section-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+      }
+      .section-label::before {
+        content: "";
+        display: inline-block;
+        width: 28px;
+        height: 1px;
+        background: var(--accent);
+      }
+
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2.2rem, 4.5vw, 4.5rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+
+      .about-text .section-title {
+        margin-bottom: 1.8rem;
+      }
+      .about-text p {
+        color: var(--muted);
+        line-height: 1.85;
+        font-size: 0.88rem;
+        margin-bottom: 1.3rem;
+      }
+      .about-text p em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .about-text p em.blue {
+        color: var(--accent2);
+      }
+
+      .stack-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 2.2rem;
+      }
+      .pill {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 0.35rem 0.85rem;
+        transition:
+          border-color 0.3s,
+          color 0.3s;
+      }
+      .pill:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .pill.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(200, 255, 0, 0.06);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-top: 2.8rem;
+      }
+      .stat {
+        border-top: 1px solid var(--border);
+        padding-top: 1.1rem;
+      }
+      .stat-num {
+        font-family: "Syne", sans-serif;
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--accent);
+        letter-spacing: -0.04em;
+      }
+      .stat-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-top: 0.2rem;
+      }
+
+      /* ── PROJECTS ── */
+      #projects {
+        padding: 8rem 3rem;
+        position: relative;
+      }
+      .projects-header {
+        max-width: 1200px;
+        margin: 0 auto 5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+      }
+      .view-all {
+        font-family: "DM Mono", monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.2rem;
+        transition:
+          color 0.3s,
+          border-color 0.3s;
+      }
+      .view-all:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .projects-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 1.25rem;
+      }
+
+      .proj-card:nth-child(1) {
+        grid-column: span 7;
+      }
+      .proj-card:nth-child(2) {
+        grid-column: span 5;
+      }
+      .proj-card:nth-child(3) {
+        grid-column: span 5;
+      }
+      .proj-card:nth-child(4) {
+        grid-column: span 7;
+      }
+      .proj-card:nth-child(5) {
+        grid-column: span 6;
+      }
+      .proj-card:nth-child(6) {
+        grid-column: span 6;
+      }
+      .proj-card:nth-child(7) {
+        grid-column: span 6;
+      }
+
+      .proj-card {
+        position: relative;
+        aspect-ratio: 16/10;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        cursor: none;
+        background: var(--card);
+        transform-style: preserve-3d;
+        transition: border-color 0.4s;
+      }
+      .proj-card:hover {
+        border-color: rgba(200, 255, 0, 0.25);
+      }
+
+      .proj-card:nth-child(1) {
+        --card-accent: #c8ff00;
+      }
+      .proj-card:nth-child(2) {
+        --card-accent: #00d4ff;
+      }
+      .proj-card:nth-child(3) {
+        --card-accent: #ff4d6d;
+      }
+      .proj-card:nth-child(4) {
+        --card-accent: #c8ff00;
+      }
+      .proj-card:nth-child(5) {
+        --card-accent: #00d4ff;
+      }
+      .proj-card:nth-child(6) {
+        --card-accent: #a78bfa;
+      }
+      .proj-card:nth-child(7) {
+        --card-accent: #ff4d6d;
+      }
+
+      .proj-visual {
+        position: absolute;
+        inset: 0;
+      }
+      .proj-visual canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .proj-scan {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 3px,
+          rgba(0, 0, 0, 0.12) 3px,
+          rgba(0, 0, 0, 0.12) 4px
+        );
+        pointer-events: none;
+        opacity: 0.6;
+      }
+
+      .proj-glitch {
+        position: absolute;
+        inset: 0;
+        background: var(--card-accent);
+        mix-blend-mode: overlay;
+        opacity: 0;
+        clip-path: inset(100% 0 0 0);
+        transition:
+          clip-path 0.5s cubic-bezier(0.76, 0, 0.24, 1),
+          opacity 0.3s;
+      }
+      .proj-card:hover .proj-glitch {
+        clip-path: inset(0% 0 0 0);
+        opacity: 0.07;
+      }
+
+      .proj-corner {
+        position: absolute;
+        top: 1.2rem;
+        right: 1.2rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--card-accent);
+        border: 1px solid var(--card-accent);
+        padding: 0.25rem 0.65rem;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition:
+          opacity 0.4s,
+          transform 0.4s;
+      }
+      .proj-card:hover .proj-corner {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .proj-info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1.8rem;
+        background: linear-gradient(
+          to top,
+          rgba(4, 4, 10, 0.97) 0%,
+          transparent 100%
+        );
+        transform: translateY(6px);
+        transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .proj-card:hover .proj-info {
+        transform: translateY(0);
+      }
+
+      .proj-tag {
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--card-accent);
+        margin-bottom: 0.45rem;
+      }
+      .proj-name {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(0.95rem, 1.8vw, 1.45rem);
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+      }
+      .proj-desc {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 0.4rem;
+        line-height: 1.5;
+      }
+
+      .proj-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--card-accent);
+        text-decoration: none;
+        margin-top: 0.7rem;
+        opacity: 0;
+        transform: translateX(-6px);
+        transition:
+          opacity 0.4s 0.1s,
+          transform 0.4s 0.1s;
+      }
+      .proj-card:hover .proj-link {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      .proj-link::after {
+        content: "↗";
+      }
+
+      /* ── SKILLS ── */
+      #skills {
+        padding: 6rem 3rem;
+        border-top: 1px solid var(--border);
+      }
+      .skills-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6rem;
+        align-items: start;
+      }
+      .math-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+      .math-cell {
+        background: var(--surface);
+        padding: 1.5rem 1rem;
+        text-align: center;
+        transition: background 0.3s;
+      }
+      .math-cell:hover {
+        background: rgba(200, 255, 0, 0.05);
+      }
+      .math-icon {
+        font-family: "DM Mono", monospace;
+        font-size: 1.1rem;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+      }
+      .math-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.58rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* ── CONTACT ── */
+      #contact {
+        padding: 10rem 3rem 8rem;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .contact-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      .contact-title {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(3rem, 8vw, 7.5rem);
+        font-weight: 800;
+        line-height: 0.88;
+        letter-spacing: -0.05em;
+        margin-bottom: 5rem;
+      }
+      .contact-title .outline {
+        -webkit-text-stroke: 1px rgba(200, 255, 0, 0.4);
+        color: transparent;
+        display: block;
+      }
+
+      .contact-info {
+        margin-bottom: 4rem;
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      .info-block {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 2rem;
+        background: rgba(12, 12, 24, 0.5);
+      }
+      .info-label {
+        font-family: "DM Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 1.2rem;
+      }
+      .info-text {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 0.8rem;
+        line-height: 1.6;
+      }
+      .info-text a {
+        color: var(--accent2);
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+      .info-text a:hover {
+        color: var(--accent);
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 2rem 3rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .footer-left {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+      footer p {
+        font-family: "DM Mono", monospace;
+        font-size: 0.62rem;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+      .footer-links {
+        display: flex;
+        gap: 1.8rem;
+      }
+      .footer-links a {
+        font-family: "DM Mono", monospace;
+        font-size: 0.62rem;
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.3s;
+        letter-spacing: 0.06em;
+      }
+      .footer-links a:hover {
+        color: var(--accent);
+      }
+
+      /* ── REVEAL ── */
+      .reveal {
+        opacity: 0;
+        transform: translateY(36px);
+      }
+      .reveal-left {
+        opacity: 0;
+        transform: translateX(-36px);
+      }
+      .reveal-right {
+        opacity: 0;
+        transform: translateX(36px);
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 900px) {
+        #header {
+          padding: 1.2rem 1.5rem;
+        }
+        nav,
+        .nav-cta {
+          display: none;
+        }
+        #about {
+          padding: 5rem 1.5rem;
+        }
+        .about-grid {
+          grid-template-columns: 1fr;
+          gap: 2.5rem;
+        }
+        .about-canvas-wrap {
+          max-width: 300px;
+          margin: 0 auto;
+        }
+        #projects {
+          padding: 5rem 1.5rem;
+        }
+        .proj-card:nth-child(n) {
+          grid-column: span 12;
+        }
+        #skills {
+          padding: 4rem 1.5rem;
+        }
+        .skills-inner {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+        }
+        .contact-form {
+          grid-template-columns: 1fr;
+        }
+        .form-field.full {
+          grid-column: span 1;
+        }
+        .form-submit {
+          grid-column: span 1;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        #contact {
+          padding: 5rem 1.5rem 4rem;
+        }
+        footer {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="noise"></div>
+    <div id="cur"></div>
+    <div id="cur-ring"></div>
+
+    <header id="header">
+      <div class="logo">
+        <span class="logo-dot"></span>
+        IVANE N.
+      </div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#projects">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a href="#contact" class="nav-cta">Hire Me</a>
+    </header>
+
+    <section id="hero">
+      <div class="grid-bg"></div>
+      <canvas id="hero-canvas"></canvas>
+      <div class="hero-content">
+        <div class="hero-tag">
+          <span class="hero-tag-dot"></span>
+          Available for Projects
+        </div>
+        <h1 class="hero-name">
+          IVANE<br />
+          <span class="outline">NARIN</span><br />
+          DOSHVILI
+        </h1>
+        <p class="hero-role">
+          Software Developer · <em>Computer Science Student</em>
+        </p>
+        <p class="hero-philosophy">
+          Merging rigorous mathematical logic — Linear Algebra, Calculus,
+          Algorithms — with high-end, aesthetic digital experiences.
+        </p>
+        <div class="hero-btns">
+          <a href="#projects" class="btn-primary"
+            ><span>View My Work</span><span>↗</span></a
+          >
+          <a href="#contact" class="btn-ghost">Get In Touch</a>
+        </div>
+      </div>
+      <div class="scroll-ind">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span class="acc">✦</span><span>Next.js</span> <span class="acc">✦</span
+        ><span>React Three Fiber</span> <span class="acc">✦</span
+        ><span>TypeScript</span> <span class="acc">✦</span><span>C++</span>
+        <span class="acc">✦</span><span>Firebase</span>
+        <span class="acc">✦</span><span>Linear Algebra</span>
+        <span class="acc">✦</span><span>Algorithms</span>
+        <span class="acc">✦</span><span>WebGL</span> <span class="acc">✦</span
+        ><span>Framer Motion</span> <span class="acc">✦</span
+        ><span>Next.js</span> <span class="acc">✦</span
+        ><span>React Three Fiber</span> <span class="acc">✦</span
+        ><span>TypeScript</span> <span class="acc">✦</span><span>C++</span>
+        <span class="acc">✦</span><span>Firebase</span>
+        <span class="acc">✦</span><span>GLSL Shaders</span>
+        <span class="acc">✦</span><span>Linear Algebra</span>
+        <span class="acc">✦</span><span>Algorithms</span>
+        <span class="acc">✦</span><span>WebGL</span> <span class="acc">✦</span
+        ><span>Framer Motion</span>
+      </div>
+    </div>
+
+    <section id="about">
+      <div class="grid-bg" style="opacity: 0.4"></div>
+      <div class="about-grid">
+        <div class="about-canvas-wrap reveal-left">
+          <canvas id="about-canvas"></canvas>
+        </div>
+        <div class="about-text">
+          <p class="section-label">About</p>
+          <h2 class="section-title reveal">
+            Math meets<br />
+            <span style="color: var(--accent)">Visual</span><br />
+            Engineering.
+          </h2>
+          <p class="reveal" style="transition-delay: 0.1s">
+            I'm <em>Ivane Narindoshvili</em>, a software developer and CS
+            student based in Georgia. I specialise in building visually
+            stunning, technically rigorous web systems — from real-time
+            dashboards to immersive 3D interfaces.
+          </p>
+          <p class="reveal" style="transition-delay: 0.18s">
+            My core philosophy is the union of <em>mathematical precision</em> —
+            Linear Algebra, Calculus, Algorithms — with
+            <em class="blue">cinematic digital aesthetics</em>. Every project I
+            ship is a proof of concept for what thoughtful engineering can look
+            like.
+          </p>
+          <div class="stack-grid reveal" style="transition-delay: 0.26s">
+            <span class="pill active">Next.js</span>
+            <span class="pill active">React</span>
+            <span class="pill active">TypeScript</span>
+            <span class="pill active">C++</span>
+            <span class="pill">Firebase</span>
+            <span class="pill">Three.js / R3F</span>
+            <span class="pill">Tailwind</span>
+            <span class="pill">Framer Motion</span>
+            <span class="pill">REST APIs</span>
+            <span class="pill">GitHub API</span>
+          </div>
+          <div class="stats">
+            <div class="stat reveal" style="transition-delay: 0.3s">
+              <div class="stat-num">6+</div>
+              <div class="stat-label">Live Projects</div>
+            </div>
+            <div class="stat reveal" style="transition-delay: 0.38s">
+              <div class="stat-num">&#8734;</div>
+              <div class="stat-label">Curiosity</div>
+            </div>
+            <div class="stat reveal" style="transition-delay: 0.46s">
+              <div class="stat-num">01</div>
+              <div class="stat-label">Philosophy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="grid-bg" style="opacity: 0.25"></div>
+      <div class="projects-header">
+        <div>
+          <p class="section-label">Selected Work</p>
+          <h2 class="section-title">Projects</h2>
+        </div>
+        <a
+          href="https://github.com/ivanenarindoshvili"
+          target="_blank"
+          class="view-all"
+          >GitHub Profile &#8599;</a
+        >
+      </div>
+      <div class="projects-grid">
+        <div class="proj-card reveal" data-tilt>
+          <div class="proj-visual">
+            <canvas class="proj-canvas" data-shape="hex"></canvas>
+          </div>
+          <div class="proj-scan"></div>
+          <div class="proj-glitch"></div>
+          <div class="proj-corner">Live</div>
+          <div class="proj-info">
+            <div class="proj-tag">
+              Next.js · Firebase · GitHub API · LinkedIn API
+            </div>
+            <div class="proj-name">
+              Stuply — Skill-Verified Portfolio Builder
+            </div>
+            <div class="proj-desc">
+              Validates developer skills by integrating live GitHub & LinkedIn
+              data. Automatic skill badging, repo analysis, and a modern
+              dashboard UI.
+            </div>
+            <a href="https://stuply.xyz" target="_blank" class="proj-link"
+              >Visit Project</a
+            >
+          </div>
+        </div>
+
+        <div class="proj-card reveal" style="transition-delay: 0.08s" data-tilt>
+          <div class="proj-visual">
+            <canvas class="proj-canvas" data-shape="grid"></canvas>
+          </div>
+          <div class="proj-scan"></div>
+          <div class="proj-glitch"></div>
+          <div class="proj-corner">Admin</div>
+          <div class="proj-info">
+            <div class="proj-tag">Firebase · Real-time · Terminal UI</div>
+            <div class="proj-name">Ivane — Control Panel</div>
+            <div class="proj-desc">
+              Personal dashboard with terminal aesthetics. Real-time monitoring,
+              oscilloscope visualizers, secure 2FA auth, and root shell
+              commands.
+            </div>
+            <a
+              href="https://ivanenarindoshvili.github.io/Ivane-Narindoshvili-Control-Panel/"
+              target="_blank"
+              class="proj-link"
+              >Visit Project</a
+            >
+          </div>
+        </div>
+
+        <div class="proj-card reveal" style="transition-delay: 0.14s" data-tilt>
+          <div class="proj-visual">
+            <canvas class="proj-canvas" data-shape="circuit"></canvas>
+          </div>
+          <div class="proj-scan"></div>
+          <div class="proj-glitch"></div>
+          <div class="proj-corner">Simulation</div>
+          <div class="proj-info">
+            <div class="proj-tag">Security · Visualization · Dark UI</div>
+            <div class="proj-name">SecureLab Elite</div>
+            <div class="proj-desc">
+              Cybersecurity awareness simulation visualizing a data breach
+              lifecycle — recon, infiltrate, exfil — to demonstrate password
+              vulnerability.
+            </div>
+            <a
+              href="https://ivanenarindoshvili.github.io/Ivane-Narindoshvili-SECURELAB-ELITE/"
+              target="_blank"
+              class="proj-link"
+              >Visit Project</a
+            >
+          </div>
+        </div>
+
+        <div class="proj-card reveal" style="transition-delay: 0.2s" data-tilt>
+          <div class="proj-visual">
+            <canvas class="proj-canvas" data-shape="cross"></canvas>
+          </div>
+          <div class="proj-scan"></div>
+          <div class="proj-glitch"></div>
+          <div class="proj-corner">Web App</div>
+          <div class="proj-info">
+            <div class="proj-tag">HTML · CSS · JavaScript · Admin Panel</div>
+            <div class="proj-name">Doclab — Hospital Platform</div>
+            <div class="proj-desc">
+              Full medical services website with appointment scheduling, doctor
+              listings, and integrated admin moderation panel.
+            </div>
+            <a
+              href="https://aloalo123321.github.io/hospital-site-by-vanonarindoshvili1/"
+              target="_blank"
+              class="proj-link"
+              >Visit Project</a
+            >
+          </div>
+        </div>
+
+        <div class="proj-card reveal" style="transition-delay: 0.26s" data-tilt>
+          <div class="proj-visual">
+            <canvas class="proj-canvas" data-shape="house"></canvas>
+          </div>
+          <div class="proj-scan"></div>
+          <div class="proj-glitch"></div>
+          <div class="proj-corner">E-Commerce</div>
+          <div class="proj-info">
+            <div class="proj-tag">JavaScript · Admin Panel · Full-Stack</div>
+            <div class="proj-name">Real Estate — Property Marketplace</div>
+            <div class="proj-desc">
+              Modern property buying platform with listing management, user
+              authentication, and a full admin dashboard for site moderation.
+            </div>
+            <a
+              href="https://aloalo123321.github.io/home-buy-site-by-vanonarindoshvili/"
+              target="_blank"
+              class="proj-link"
+              >Visit Project</a
+            >
+          </div>
+        </div>
+
+        <div class="proj-card reveal" style="transition-delay: 0.32s" data-tilt>
+          <div class="proj-visual">
+            <canvas class="proj-canvas" data-shape="globe"></canvas>
+          </div>
+          <div class="proj-scan"></div>
+          <div class="proj-glitch"></div>
+          <div class="proj-corner">Web App</div>
+          <div class="proj-info">
+            <div class="proj-tag">JavaScript · Responsive · Admin CMS</div>
+            <div class="proj-name">Travel Company — Booking Platform</div>
+            <div class="proj-desc">
+              Full-featured travel agency site with destination showcases, tour
+              booking flows, and complete admin content management.
+            </div>
+            <a
+              href="https://aloalo123321.github.io/travel-company-by-vanonarindoshvili/index.html"
+              target="_blank"
+              class="proj-link"
+              >Visit Project</a
+            >
+          </div>
+        </div>
+
+        <div class="proj-card reveal" style="transition-delay: 0.38s" data-tilt>
+          <div class="proj-visual">
+            <canvas class="proj-canvas" data-shape="wave"></canvas>
+          </div>
+          <div class="proj-scan"></div>
+          <div class="proj-glitch"></div>
+          <div class="proj-corner">Portfolio</div>
+          <div class="proj-info">
+            <div class="proj-tag">University · Portfolio · Archive</div>
+            <div class="proj-name">Ivane Narindoshvili — Alte Portfolio</div>
+            <div class="proj-desc">
+              University archive portfolio showcasing previous academic and
+              project work. Educational projects and assignments from Alte
+              University studies.
+            </div>
+            <a
+              href="https://ivanenarindoshvili.github.io/Ivane-Narindoshvili-Alte-uni/"
+              target="_blank"
+              class="proj-link"
+              >Visit Project</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="skills-inner">
+        <div>
+          <p class="section-label">Core Disciplines</p>
+          <h2 class="section-title reveal" style="margin-bottom: 1.5rem">
+            Logic &amp;<br />
+            <span style="color: var(--accent)">Precision.</span>
+          </h2>
+          <p
+            class="reveal"
+            style="
+              color: var(--muted);
+              font-size: 0.85rem;
+              line-height: 1.8;
+              transition-delay: 0.1s;
+            "
+          >
+            I approach software the way an engineer designs a precision
+            instrument — every function, algorithm, and visual has purpose,
+            mathematical grounding, and aesthetic intentionality.
+          </p>
+        </div>
+        <div class="math-grid reveal-right">
+          <div class="math-cell">
+            <div class="math-icon">&#8711;</div>
+            <div class="math-label">Calculus</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#955;</div>
+            <div class="math-label">Linear Algebra</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#931;</div>
+            <div class="math-label">Algorithms</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#8747;</div>
+            <div class="math-label">Analysis</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#8855;</div>
+            <div class="math-label">Data Structures</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#960;</div>
+            <div class="math-label">Geometry</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#8801;</div>
+            <div class="math-label">Logic</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#8706;</div>
+            <div class="math-label">Optimization</div>
+          </div>
+          <div class="math-cell">
+            <div class="math-icon">&#8734;</div>
+            <div class="math-label">Curiosity</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="grid-bg" style="opacity: 0.3"></div>
+      <div class="contact-inner">
+        <h2 class="contact-title reveal">
+          Let's<br />
+          <span class="outline">Build.</span>
+        </h2>
+
+        <div class="contact-info reveal" style="transition-delay: 0.05s">
+          <div class="info-block">
+            <p class="info-label">Get in Touch</p>
+            <p class="info-text">
+              GitHub:
+              <a href="https://github.com/ivanenarindoshvili" target="_blank"
+                >github.com/ivanenarindoshvili</a
+              >
+            </p>
+            <p class="info-text">
+              LinkedIn:
+              <a
+                href="https://www.linkedin.com/in/ivane-narindoshvili-9645713a9/"
+                target="_blank"
+                >Ivane Narindoshvili</a
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-left">
+        <p style="color: var(--text); font-weight: 400">Ivane Narindoshvili</p>
+        <p>Software Developer · CS Student · Georgia</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/ivanenarindoshvili" target="_blank"
+          >GitHub</a
+        >
+        <a
+          href="https://www.linkedin.com/in/ivane-narindoshvili-9645713a9/"
+          target="_blank"
+          >LinkedIn</a
+        >
+        <a href="#about">About</a>
+        <a href="#projects">Work</a>
+      </div>
+      <p>&#169; 2025 — Built with precision.</p>
+    </footer>
+
+    <script>
+      /* ── CURSOR ── */
+      const cur = document.getElementById("cur");
+      const curR = document.getElementById("cur-ring");
+      let mx = window.innerWidth / 2,
+        my = window.innerHeight / 2,
+        rx = mx,
+        ry = my;
+      document.addEventListener(
+        "mousemove",
+        (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+        },
+        { passive: true },
+      );
+      (function animC() {
+        rx += (mx - rx) * 0.1;
+        ry += (my - ry) * 0.1;
+        cur.style.left = mx + "px";
+        cur.style.top = my + "px";
+        curR.style.left = rx + "px";
+        curR.style.top = ry + "px";
+        requestAnimationFrame(animC);
+      })();
+      document
+        .querySelectorAll("a,button,.proj-card,input,textarea")
+        .forEach((el) => {
+          el.addEventListener("mouseenter", () => {
+            cur.style.width = "5px";
+            cur.style.height = "5px";
+            curR.style.width = "52px";
+            curR.style.height = "52px";
+          });
+          el.addEventListener("mouseleave", () => {
+            cur.style.width = "10px";
+            cur.style.height = "10px";
+            curR.style.width = "38px";
+            curR.style.height = "38px";
+          });
+        });
+
+      /* ── HEADER SCROLL ── */
+      const hdr = document.getElementById("header");
+      window.addEventListener(
+        "scroll",
+        () => hdr.classList.toggle("scrolled", scrollY > 60),
+        { passive: true },
+      );
+
+      /* ── HERO WebGL PARTICLE FIELD ── */
+      (function heroGL() {
+        const cv = document.getElementById("hero-canvas");
+        const gl =
+          cv.getContext("webgl") || cv.getContext("experimental-webgl");
+        if (!gl) return;
+
+        function resize() {
+          cv.width = cv.offsetWidth * devicePixelRatio;
+          cv.height = cv.offsetHeight * devicePixelRatio;
+          gl.viewport(0, 0, cv.width, cv.height);
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        function mkShader(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+            console.warn("Shader error:", gl.getShaderInfoLog(s));
+          }
+          return s;
+        }
+        function mkProg(vs, fs) {
+          const p = gl.createProgram();
+          gl.attachShader(p, mkShader(gl.VERTEX_SHADER, vs));
+          gl.attachShader(p, mkShader(gl.FRAGMENT_SHADER, fs));
+          gl.linkProgram(p);
+          return p;
+        }
+
+        /* ── Particle program ── */
+        const P_VS = `
+    attribute vec3 aP;
+    attribute float aS;
+    uniform float uT;
+    uniform vec2 uM;
+    uniform float uScr;
+    uniform float uAsp;
+    void main() {
+      vec3 p = aP;
+      p.x += sin(uT * 0.35 + aP.y * 2.8) * 0.018;
+      p.y += cos(uT * 0.28 + aP.x * 2.2) * 0.013;
+      vec2 m = uM * 2.0 - 1.0;
+      float d = distance(p.xy, m * vec2(uAsp, 1.0) * 0.5);
+      if (d < 0.3) {
+        vec2 dir = normalize(p.xy - m * vec2(uAsp, 1.0) * 0.5);
+        p.xy += dir * (0.3 - d) * 0.5;
+      }
+      p.y -= uScr * 0.18;
+      gl_Position = vec4(p.xy / vec2(uAsp, 1.0), p.z, 1.0);
+      gl_PointSize = aS * (1.0 - uScr * 0.25);
+    }`;
+        const P_FS = `
+    precision mediump float;
+    void main() {
+      vec2 uv = gl_PointCoord - 0.5;
+      if (length(uv) > 0.5) discard;
+      float a = 1.0 - smoothstep(0.28, 0.5, length(uv));
+      gl_FragColor = vec4(0.784, 1.0, 0.0, a * 0.48);
+    }`;
+        const pPrg = mkProg(P_VS, P_FS);
+
+        const N = 250;
+        const pPos = new Float32Array(N * 3),
+          pSz = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          pPos[i * 3] = (Math.random() - 0.5) * 3.6;
+          pPos[i * 3 + 1] = (Math.random() - 0.5) * 2.4;
+          pPos[i * 3 + 2] = (Math.random() - 0.5) * 0.8;
+          pSz[i] = Math.random() * 2.5 + 0.8;
+        }
+        const pB = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, pB);
+        gl.bufferData(gl.ARRAY_BUFFER, pPos, gl.STATIC_DRAW);
+        const sB = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, sB);
+        gl.bufferData(gl.ARRAY_BUFFER, pSz, gl.STATIC_DRAW);
+
+        const aPL = gl.getAttribLocation(pPrg, "aP");
+        const aSL = gl.getAttribLocation(pPrg, "aS");
+        const uTL = gl.getUniformLocation(pPrg, "uT");
+        const uML = gl.getUniformLocation(pPrg, "uM");
+        const uSL = gl.getUniformLocation(pPrg, "uScr");
+        const uAL = gl.getUniformLocation(pPrg, "uAsp");
+
+        /* ── Icosahedron wireframe ── */
+        const I_VS = `
+    attribute vec3 aP;
+    uniform float uT;
+    uniform float uScr;
+    uniform vec2 uM;
+    varying float vG;
+    mat3 rY(float a) {
+      float c = cos(a), s = sin(a);
+      return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c);
+    }
+    mat3 rX(float a) {
+      float c = cos(a), s = sin(a);
+      return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c);
+    }
+    void main() {
+      vec3 p = aP;
+      float rx = (uM.y - 0.5) * 1.4;
+      float ry = (uM.x - 0.5) * 1.4;
+      p = rX(rx) * rY(ry + uT * 0.5 + uScr * 2.0) * p;
+      vG = 0.5 + 0.5 * sin(uT * 2.5 + aP.x * 9.0 + aP.y * 7.0);
+      gl_Position = vec4(p.xy * 0.38, p.z * 0.25, 1.0);
+    }`;
+        const I_FS = `
+    precision mediump float;
+    varying float vG;
+    uniform float uT;
+    void main() {
+      vec3 col = vec3(0.784, 1.0, 0.0);
+      float g = vG * 0.45 + 0.2;
+      col += g * vec3(0.15, 0.4, 0.0);
+      float a = 0.5 + g * 0.35;
+      gl_FragColor = vec4(col, a);
+    }`;
+        const iPrg = mkProg(I_VS, I_FS);
+
+        /* Build icosahedron with proper ASCII minus signs */
+        const tau = (1.0 + Math.sqrt(5.0)) / 2.0;
+        // All vertices normalized
+        const rawVerts = [
+          [-1, tau, 0],
+          [1, tau, 0],
+          [-1, -tau, 0],
+          [1, -tau, 0],
+          [0, -1, tau],
+          [0, 1, tau],
+          [0, -1, -tau],
+          [0, 1, -tau],
+          [tau, 0, -1],
+          [tau, 0, 1],
+          [-tau, 0, -1],
+          [-tau, 0, 1],
+        ];
+        const iv = rawVerts.map((v) => {
+          const l = Math.hypot(v[0], v[1], v[2]);
+          return [v[0] / l, v[1] / l, v[2] / l];
+        });
+        const iF = [
+          [0, 11, 5],
+          [0, 5, 1],
+          [0, 1, 7],
+          [0, 7, 10],
+          [0, 10, 11],
+          [1, 5, 9],
+          [5, 11, 4],
+          [11, 10, 2],
+          [10, 7, 6],
+          [7, 1, 8],
+          [3, 9, 4],
+          [3, 4, 2],
+          [3, 2, 6],
+          [3, 6, 8],
+          [3, 8, 9],
+          [4, 9, 5],
+          [2, 4, 11],
+          [6, 2, 10],
+          [8, 6, 7],
+          [9, 8, 1],
+        ];
+
+        const eSet = new Set(),
+          lv = [];
+        [1, 0.62, 0.38].forEach((scale) => {
+          iF.forEach(([a, b, c]) => {
+            [
+              [a, b],
+              [b, c],
+              [a, c],
+            ].forEach(([x, y]) => {
+              const k = scale + "_" + Math.min(x, y) + "_" + Math.max(x, y);
+              if (!eSet.has(k)) {
+                eSet.add(k);
+                lv.push(iv[x][0] * scale, iv[x][1] * scale, iv[x][2] * scale);
+                lv.push(iv[y][0] * scale, iv[y][1] * scale, iv[y][2] * scale);
+              }
+            });
+          });
+        });
+
+        const iB = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, iB);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lv), gl.STATIC_DRAW);
+        const iAP = gl.getAttribLocation(iPrg, "aP");
+        const iUT = gl.getUniformLocation(iPrg, "uT");
+        const iUS = gl.getUniformLocation(iPrg, "uScr");
+        const iUM = gl.getUniformLocation(iPrg, "uM");
+
+        let hmx = 0.5,
+          hmy = 0.5,
+          scrN = 0;
+        const t0 = performance.now();
+        window.addEventListener(
+          "mousemove",
+          (e) => {
+            hmx = e.clientX / window.innerWidth;
+            hmy = e.clientY / window.innerHeight;
+          },
+          { passive: true },
+        );
+        window.addEventListener(
+          "scroll",
+          () => {
+            const maxH = document.getElementById("hero").offsetHeight;
+            scrN = Math.min(scrollY / maxH, 1);
+          },
+          { passive: true },
+        );
+
+        function render() {
+          const t = (performance.now() - t0) / 1000;
+          const asp = cv.width / cv.height;
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+          /* Particles */
+          gl.useProgram(pPrg);
+          gl.uniform1f(uTL, t);
+          gl.uniform2f(uML, hmx, hmy);
+          gl.uniform1f(uSL, scrN);
+          gl.uniform1f(uAL, asp);
+          gl.bindBuffer(gl.ARRAY_BUFFER, pB);
+          gl.enableVertexAttribArray(aPL);
+          gl.vertexAttribPointer(aPL, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, sB);
+          gl.enableVertexAttribArray(aSL);
+          gl.vertexAttribPointer(aSL, 1, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.POINTS, 0, N);
+
+          /* Icosahedron */
+          gl.useProgram(iPrg);
+          gl.uniform1f(iUT, t);
+          gl.uniform1f(iUS, scrN);
+          gl.uniform2f(iUM, hmx, hmy);
+          gl.bindBuffer(gl.ARRAY_BUFFER, iB);
+          gl.enableVertexAttribArray(iAP);
+          gl.vertexAttribPointer(iAP, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.LINES, 0, lv.length / 3);
+
+          requestAnimationFrame(render);
+        }
+        render();
+      })();
+
+      /* ── ABOUT CANVAS ── */
+      (function aboutCanvas() {
+        const cv = document.getElementById("about-canvas");
+        const ctx = cv.getContext("2d");
+        let W, H, raf;
+
+        function resize() {
+          const r = cv.parentElement.getBoundingClientRect();
+          W = cv.width = Math.round(r.width * devicePixelRatio);
+          H = cv.height = Math.round(r.height * devicePixelRatio);
+        }
+
+        // Wait for layout before first resize
+        requestAnimationFrame(() => {
+          resize();
+        });
+        window.addEventListener("resize", resize);
+
+        const cubes = [];
+        for (let i = 0; i < 10; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const d = Math.random() * 0.42 + 0.08;
+          cubes.push({
+            x: Math.cos(a) * d,
+            y: Math.sin(a) * d * 0.75,
+            sz: 0.03 + Math.random() * 0.05,
+            sp: (Math.random() - 0.5) * 0.28,
+            ph: Math.random() * Math.PI * 2,
+            col: Math.random() > 0.4 ? "#c8ff00" : "#00d4ff",
+            al: 0.1 + Math.random() * 0.32,
+          });
+        }
+        const t0 = performance.now();
+
+        function drawCube(cx, cy, s, t, col, al) {
+          const v = [
+            [-s, -s, -s],
+            [s, -s, -s],
+            [s, s, -s],
+            [-s, s, -s],
+            [-s, -s, s],
+            [s, -s, s],
+            [s, s, s],
+            [-s, s, s],
+          ];
+          const ry = t,
+            rx = t * 0.6;
+          const c1 = Math.cos(ry),
+            s1 = Math.sin(ry);
+          const c2 = Math.cos(rx),
+            s2 = Math.sin(rx);
+          const p = v.map(([x, y, z]) => {
+            const x1 = x * c1 + z * s1;
+            const z1 = -x * s1 + z * c1;
+            const y2 = y * c2 - z1 * s2;
+            const z2 = y * s2 + z1 * c2;
+            const f = 2.8 / (2.8 + z2 * 0.4);
+            return [cx + x1 * f, cy + y2 * f];
+          });
+          [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 0],
+            [4, 5],
+            [5, 6],
+            [6, 7],
+            [7, 4],
+            [0, 4],
+            [1, 5],
+            [2, 6],
+            [3, 7],
+          ].forEach(([a, b]) => {
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = al;
+            ctx.lineWidth = 0.7 * devicePixelRatio;
+            ctx.beginPath();
+            ctx.moveTo(p[a][0], p[a][1]);
+            ctx.lineTo(p[b][0], p[b][1]);
+            ctx.stroke();
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        function draw() {
+          if (!W || !H) {
+            resize();
+          }
+          ctx.clearRect(0, 0, W, H);
+          const e = (performance.now() - t0) / 1000;
+          const mn = Math.min(W, H),
+            cx = W / 2,
+            cy = H / 2;
+
+          // Grid lines
+          ctx.globalAlpha = 0.06;
+          ctx.strokeStyle = "#c8ff00";
+          ctx.lineWidth = 0.5 * devicePixelRatio;
+          for (let i = -6; i <= 6; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx + i * mn * 0.08, cy - mn * 0.5);
+            ctx.lineTo(cx + i * mn * 0.08, cy + mn * 0.5);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx - mn * 0.5, cy + i * mn * 0.08);
+            ctx.lineTo(cx + mn * 0.5, cy + i * mn * 0.08);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+
+          // Cubes
+          cubes.forEach((c) => {
+            const t = e * c.sp + c.ph;
+            const x = cx + c.x * mn * Math.cos(e * 0.1 + c.ph);
+            const y = cy + c.y * mn * Math.sin(e * 0.08 + c.ph);
+            drawCube(x, y, c.sz * mn, t, c.col, c.al);
+          });
+
+          // Glow rings
+          ctx.globalAlpha = 0.06 + 0.03 * Math.sin(e * 0.7);
+          ctx.strokeStyle = "#c8ff00";
+          ctx.lineWidth = 1 * devicePixelRatio;
+          ctx.beginPath();
+          ctx.arc(cx, cy, mn * 0.28, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, mn * 0.18, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          raf = requestAnimationFrame(draw);
+        }
+        draw();
+
+        const obs = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (!e.isIntersecting) cancelAnimationFrame(raf);
+              else {
+                raf = requestAnimationFrame(draw);
+              }
+            }),
+          { threshold: 0.05 },
+        );
+        obs.observe(cv);
+      })();
+
+      /* ── PROJECT CARD CANVASES ── */
+      (function projCanvases() {
+        const ACCENTS = [
+          "#c8ff00",
+          "#00d4ff",
+          "#ff4d6d",
+          "#c8ff00",
+          "#00d4ff",
+          "#a78bfa",
+        ];
+
+        document.querySelectorAll(".proj-canvas").forEach((cv, idx) => {
+          const ctx = cv.getContext("2d");
+          const shape = cv.dataset.shape;
+          const col = ACCENTS[idx] || "#c8ff00";
+          let W = 0,
+            H = 0,
+            raf2;
+          const t0 = performance.now();
+
+          function resize() {
+            const r = cv.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) return;
+            cv.width = Math.round(r.width * devicePixelRatio);
+            cv.height = Math.round(r.height * devicePixelRatio);
+            W = cv.width;
+            H = cv.height;
+          }
+
+          // Delay resize until the card is visible / laid out
+          setTimeout(() => {
+            resize();
+          }, 100);
+          window.addEventListener("resize", () => {
+            resize();
+          });
+
+          function draw() {
+            if (W === 0 || H === 0) {
+              resize();
+              if (W === 0) {
+                raf2 = requestAnimationFrame(draw);
+                return;
+              }
+            }
+            ctx.clearRect(0, 0, W, H);
+            const t = (performance.now() - t0) / 1000;
+            const cx = W / 2,
+              cy = H / 2,
+              mn = Math.min(W, H);
+
+            // Dark background
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, mn * 0.7);
+            g.addColorStop(0, "rgba(13,13,24,1)");
+            g.addColorStop(1, "rgba(4,4,10,1)");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1 * devicePixelRatio;
+
+            if (shape === "hex") {
+              const r = mn * 0.055;
+              const rows = Math.ceil(H / (r * 1.73)) + 2;
+              const cols = Math.ceil(W / (r * 2)) + 2;
+              ctx.globalAlpha = 0.12 + 0.04 * Math.sin(t * 0.5);
+              for (let row = -1; row < rows; row++) {
+                for (let col2 = -1; col2 < cols; col2++) {
+                  const ox = (row % 2) * 0.866 * r * 2;
+                  const hx = col2 * r * 2 * Math.cos(Math.PI / 6) * 2 + ox;
+                  const hy = row * r * 1.5;
+                  ctx.beginPath();
+                  for (let i = 0; i < 6; i++) {
+                    const a = (Math.PI / 180) * (60 * i - 30);
+                    ctx.lineTo(hx + r * Math.cos(a), hy + r * Math.sin(a));
+                  }
+                  ctx.closePath();
+                  ctx.stroke();
+                }
+              }
+              ctx.globalAlpha = 0.3 + 0.1 * Math.sin(t * 0.8);
+              ctx.shadowColor = col;
+              ctx.shadowBlur = 30 * devicePixelRatio;
+              ctx.beginPath();
+              for (let i = 0; i < 6; i++) {
+                const a = (Math.PI / 180) * (60 * i - 30);
+                ctx.lineTo(
+                  cx + mn * 0.2 * Math.cos(a),
+                  cy + mn * 0.2 * Math.sin(a),
+                );
+              }
+              ctx.closePath();
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+            } else if (shape === "grid") {
+              ctx.globalAlpha = 0.1;
+              for (let x = 0; x < W; x += mn * 0.06) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, H);
+                ctx.stroke();
+              }
+              for (let y = 0; y < H; y += mn * 0.06) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+              }
+              ctx.globalAlpha = 0.7;
+              ctx.lineWidth = 1.5 * devicePixelRatio;
+              ctx.beginPath();
+              for (let x = 0; x < W; x += 2) {
+                const v =
+                  cy +
+                  Math.sin((x / W) * Math.PI * 6 + t * 2) * mn * 0.1 +
+                  Math.sin((x / W) * Math.PI * 14 + t * 3.5) * mn * 0.04;
+                x === 0 ? ctx.moveTo(x, v) : ctx.lineTo(x, v);
+              }
+              ctx.stroke();
+            } else if (shape === "circuit") {
+              ctx.globalAlpha = 0.15;
+              const nodes = [
+                [0.2, 0.3],
+                [0.5, 0.2],
+                [0.8, 0.4],
+                [0.3, 0.6],
+                [0.6, 0.7],
+                [0.85, 0.55],
+                [0.15, 0.75],
+                [0.5, 0.85],
+              ];
+              const edges = [
+                [0, 1],
+                [1, 2],
+                [0, 3],
+                [1, 3],
+                [2, 5],
+                [3, 4],
+                [4, 5],
+                [3, 6],
+                [4, 7],
+                [5, 7],
+              ];
+              edges.forEach(([a, b]) => {
+                ctx.beginPath();
+                ctx.moveTo(nodes[a][0] * W, nodes[a][1] * H);
+                ctx.lineTo(nodes[a][0] * W, nodes[b][1] * H);
+                ctx.lineTo(nodes[b][0] * W, nodes[b][1] * H);
+                ctx.stroke();
+              });
+              nodes.forEach(([nx, ny], i) => {
+                const pulse = 0.4 + 0.6 * Math.sin(t * 2 + i * 0.9);
+                ctx.globalAlpha = pulse * 0.5;
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(nx * W, ny * H, 3 * devicePixelRatio, 0, Math.PI * 2);
+                ctx.fill();
+              });
+            } else if (shape === "cross") {
+              ctx.globalAlpha = 0.2;
+              const s = mn * 0.25;
+              ctx.fillStyle = col;
+              ctx.fillRect(cx - s * 0.15, cy - s, s * 0.3, s * 2);
+              ctx.fillRect(cx - s, cy - s * 0.15, s * 2, s * 0.3);
+              ctx.globalAlpha = 0.08;
+              for (let r = 0.25; r <= 0.7; r += 0.15) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, mn * r, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+            } else if (shape === "house") {
+              ctx.globalAlpha = 0.2;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy - mn * 0.3);
+              ctx.lineTo(cx + mn * 0.35, cy);
+              ctx.lineTo(cx - mn * 0.35, cy);
+              ctx.closePath();
+              ctx.stroke();
+              ctx.strokeRect(cx - mn * 0.25, cy, mn * 0.5, mn * 0.3);
+              ctx.strokeRect(
+                cx - mn * 0.07,
+                cy + mn * 0.1,
+                mn * 0.14,
+                mn * 0.2,
+              );
+              ctx.globalAlpha = 0.06;
+              for (let x = 0; x < W; x += mn * 0.06) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, H);
+                ctx.stroke();
+              }
+              for (let y = 0; y < H; y += mn * 0.06) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+              }
+            } else if (shape === "globe") {
+              const rr = mn * 0.3;
+              ctx.globalAlpha = 0.15;
+              for (let lat = -3; lat <= 3; lat++) {
+                const y = cy + (lat * rr) / 3.5;
+                const hw = Math.sqrt(
+                  Math.max(0, rr * rr - (y - cy) * (y - cy)),
+                );
+                ctx.beginPath();
+                ctx.arc(cx, y, hw, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+              for (let i = 0; i < 6; i++) {
+                ctx.beginPath();
+                ctx.ellipse(
+                  cx,
+                  cy,
+                  rr * Math.sin((i * Math.PI) / 6),
+                  rr,
+                  t * 0.3,
+                  0,
+                  Math.PI * 2,
+                );
+                ctx.stroke();
+              }
+              ctx.globalAlpha = 0.4 + 0.15 * Math.sin(t);
+              ctx.beginPath();
+              ctx.arc(cx, cy, rr * 1.15, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            ctx.restore();
+            raf2 = requestAnimationFrame(draw);
+          }
+          draw();
+
+          const obs = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((e) => {
+                if (!e.isIntersecting) cancelAnimationFrame(raf2);
+                else {
+                  resize();
+                  raf2 = requestAnimationFrame(draw);
+                }
+              }),
+            { threshold: 0.05 },
+          );
+          obs.observe(cv);
+        });
+      })();
+
+      /* ── GSAP SCROLL ANIMATIONS ── */
+      gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+      gsap.utils.toArray(".reveal").forEach((el) => {
+        gsap.to(el, {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+        });
+      });
+      gsap.utils.toArray(".reveal-left").forEach((el) => {
+        gsap.to(el, {
+          opacity: 1,
+          x: 0,
+          duration: 1.1,
+          ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 85%" },
+        });
+      });
+      gsap.utils.toArray(".reveal-right").forEach((el) => {
+        gsap.to(el, {
+          opacity: 1,
+          x: 0,
+          duration: 1.1,
+          ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 85%" },
+        });
+      });
+
+      // Hero entrance
+      const ht = gsap.timeline({ delay: 0.15 });
+      ht.to(".hero-tag", {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: "power3.out",
+      })
+        .to(
+          ".hero-name",
+          { opacity: 1, y: 0, duration: 1.1, ease: "power3.out" },
+          "-=.4",
+        )
+        .to(
+          ".hero-role",
+          { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" },
+          "-=.5",
+        )
+        .to(
+          ".hero-philosophy",
+          { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" },
+          "-=.4",
+        )
+        .to(
+          ".hero-btns",
+          { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
+          "-=.35",
+        )
+        .to(".scroll-ind", { opacity: 1, duration: 0.6 }, "-=.2");
+
+      gsap.to(".hero-content", {
+        yPercent: 30,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+
+      gsap.from(".contact-title", {
+        opacity: 0,
+        y: 70,
+        duration: 1.3,
+        ease: "power4.out",
+        scrollTrigger: { trigger: "#contact", start: "top 78%" },
+      });
+
+      /* ── CARD TILT ── */
+      document.querySelectorAll(".proj-card[data-tilt]").forEach((card) => {
+        let b;
+        const reset = () =>
+          gsap.to(card, {
+            rotateX: 0,
+            rotateY: 0,
+            duration: 0.7,
+            ease: "power3.out",
+          });
+        card.addEventListener("mouseenter", () => {
+          b = card.getBoundingClientRect();
+        });
+        card.addEventListener("mousemove", (e) => {
+          if (!b) return;
+          const x = (e.clientX - b.left) / b.width - 0.5;
+          const y = (e.clientY - b.top) / b.height - 0.5;
+          gsap.to(card, {
+            rotateY: x * 10,
+            rotateX: -y * 8,
+            duration: 0.35,
+            ease: "power2.out",
+            transformPerspective: 900,
+          });
+        });
+        card.addEventListener("mouseleave", reset);
+      });
+
+      /* ── SMOOTH SCROLL ── */
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const target = document.querySelector(a.getAttribute("href"));
+          if (!target) return;
+          GLSL;
+          window.scrollTo({ top: target.offsetTop, behavior: "smooth" });
+        });
+      });
+
+      /* ── SMOOTH SCROLLING ── */
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener("click", (e) => {
+          const href = link.getAttribute("href");
+          if (href === "#") return;
+          e.preventDefault();
+          const target = document.querySelector(href);
+          if (target) {
+            const offset = href === "#contact" ? 150 : 100;
+            gsap.to(window, {
+              duration: 0.8,
+              scrollTo: { y: target, offsetY: offset },
+              ease: "power2.inOut",
+            });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
